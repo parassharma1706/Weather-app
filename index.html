@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WeatherNow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="bg-canvas">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <div class="app-wrapper">
+
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="14" r="6" fill="currentColor" opacity="0.9"/>
+            <path d="M14 2V5M14 23V26M2 14H5M23 14H26M5.5 5.5L7.6 7.6M20.4 20.4L22.5 22.5M5.5 22.5L7.6 20.4M20.4 7.6L22.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="logo-text">WeatherNow</span>
+      </div>
+      <p class="tagline">Real-time weather intelligence</p>
+    </header>
+
+    <div class="search-section">
+      <div class="search-container">
+        <div class="search-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+        </div>
+        <input type="text" id="cityInput" placeholder="Search any city in the world..." autocomplete="off" spellcheck="false"/>
+        <button class="search-btn" onclick="getWeather()" aria-label="Search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+      <div class="quick-cities">
+        <span class="quick-label">Popular:</span>
+        <button class="pill" onclick="searchCity('Delhi')">Delhi</button>
+        <button class="pill" onclick="searchCity('London')">London</button>
+        <button class="pill" onclick="searchCity('Tokyo')">Tokyo</button>
+        <button class="pill" onclick="searchCity('New York')">New York</button>
+        <button class="pill" onclick="searchCity('Dubai')">Dubai</button>
+        <button class="pill" onclick="searchCity('Paris')">Paris</button>
+      </div>
+    </div>
+
+    <div class="error-banner" id="errorBanner">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+      </svg>
+      <span id="errorText">City not found.</span>
+    </div>
+
+    <div class="loader" id="loader">
+      <div class="loader-ring"></div>
+      <span>Fetching weather data...</span>
+    </div>
+
+    <main class="weather-content" id="weatherContent">
+
+      <!-- Hero card -->
+      <div class="hero-card">
+        <div class="hero-top">
+          <div class="location-info">
+            <h2 class="city-name" id="cityName">—</h2>
+            <p class="city-meta" id="cityMeta">—</p>
+          </div>
+          <div class="weather-icon-big" id="weatherIconBig">☀️</div>
+        </div>
+        <div class="hero-temp-row">
+          <div class="temp-display">
+            <span class="temp-value" id="tempValue">—</span>
+            <span class="temp-unit">°C</span>
+          </div>
+          <div class="temp-range">
+            <span class="temp-hi" id="tempHi">↑ —°</span>
+            <span class="temp-lo" id="tempLo">↓ —°</span>
+          </div>
+        </div>
+        <div class="hero-bottom">
+          <span class="condition-badge" id="conditionBadge">—</span>
+          <span class="feels-like" id="feelsLike">Feels like —°C</span>
+        </div>
+      </div>
+
+      <!-- Stats grid -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-icon-wrap hum">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6 10 4 14 4 17a8 8 0 0016 0c0-3-2-7-8-15z"/></svg>
+            </div>
+            <span class="stat-name">Humidity</span>
+          </div>
+          <div class="stat-value" id="humidity">—</div>
+          <div class="stat-bar"><div class="stat-bar-fill" id="humidityBar"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-icon-wrap wind">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+            </div>
+            <span class="stat-name">Wind</span>
+          </div>
+          <div class="stat-value" id="wind">—</div>
+          <div class="stat-sub" id="windDir">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-icon-wrap vis">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+            <span class="stat-name">Visibility</span>
+          </div>
+          <div class="stat-value" id="visibility">—</div>
+          <div class="stat-sub">Kilometres</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-icon-wrap pres">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+            </div>
+            <span class="stat-name">Pressure</span>
+          </div>
+          <div class="stat-value" id="pressure">—</div>
+          <div class="stat-sub">hPa</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-icon-wrap sun">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+            </div>
+            <span class="stat-name">Sunrise</span>
+          </div>
+          <div class="stat-value" id="sunrise">—</div>
+          <div class="stat-sub">Local time</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-icon-wrap set">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+            </div>
+            <span class="stat-name">Sunset</span>
+          </div>
+          <div class="stat-value" id="sunset">—</div>
+          <div class="stat-sub">Local time</div>
+        </div>
+      </div>
+
+      <!-- 5-Day Forecast -->
+      <div class="forecast-block">
+        <div class="section-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          5-Day Forecast
+        </div>
+        <div class="forecast-row" id="forecastRow"></div>
+      </div>
+
+    </main>
+
+    <footer class="footer">
+      Powered by OpenWeatherMap · Built with HTML, CSS &amp; JavaScript
+    </footer>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
