@@ -1,7 +1,4 @@
-// =====================================================
-//  STEP 1: Replace YOUR_API_KEY_HERE with your key
-//  Get free key at: https://openweathermap.org/api
-// =====================================================
+
 
 const API_KEY = "74b9c41da75757c7fde389ec5e6ed4ef";
 const BASE    = "https://api.openweathermap.org/data/2.5";
